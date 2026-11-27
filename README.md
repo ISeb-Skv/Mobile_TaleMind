@@ -14,6 +14,17 @@
 *   **Бэкенд-прослойка (`/backend`):** Python 3.13, FastAPI (асинхронный), SQLAlchemy, PostgreSQL, S3-совместимое хранилище (MinIO/Silo).
 *   **Инфраструктура:** Docker, Docker Compose.
 
+## 🚀 Как запустить бэкенд (локально)
+
+### Предварительные требования
+*   Docker Desktop.
+*   Python 3.11+.
+
+### Шаг 1: Запуск базы данных и S3
+В папке `backend` выполните:
+```bash
+docker compose up -d
+
 ## 📂 Структура проекта
 ```text
 Mobile_TaleMind/
@@ -23,3 +34,5 @@ Mobile_TaleMind/
 │   ├── adr/       # Записи об архитектурных решениях
 │   └── db/        # SQL-схемы базы данных
 └── README.md      # Этот файл
+
+
