@@ -1,0 +1,20 @@
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/captures/
+*.apk
+*.aab
+
+# Python
+backend/__pycache__/
+backend/.env
+backend/venv/
+backend/.pytest_cache/
+*.pyc
+
+# OS
+.DS_Store
+Thumbs.db
