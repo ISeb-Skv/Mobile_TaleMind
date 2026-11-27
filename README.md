@@ -25,6 +25,39 @@
 ```bash
 docker compose up -d
 ```
+Шаг 2: Настройка окружения и запуск API
+Активируйте виртуальное окружение и установите зависимости:
+
+```bash
+python -m venv venv
+# Windows:
+venv\Scripts\activate
+pip install -r requirements.txt
+```
+Создайте файл .env (на основе .env.example).
+
+Запустите сервер:
+
+```bash
+python -m uvicorn app.main:app --reload
+```
+Шаг 3: Проверка работы
+Перейдите на  http://127.0.0.1:8000/docs
+
+Быстрый тест загрузки файла:
+
+В MinIO (http://localhost:9001, логин minioadmin) создайте бакет talentmind-recordings.
+
+Добавьте тестового кандидата в БД:
+
+```bash
+docker exec -it backend-db-1 psql -U talentmind -d talentmind_db -c "INSERT INTO candidates (id, name, phone, vacancy_id) VALUES ('cand_1042', 'Иван Иванов', '+79991112233', 'sales-manager');"
+```
+В Swagger UI авторизуйтесь через кнопку Authorize (используйте recruiter@talentmind.ru / superpassword123).
+
+Выполните POST /upload, передав cand_1042, sales-manager, true и любой медиафайл.
+
+Примечание: так как реальный API-ключ TalentMind пока не выдан, запрос к их API вернет ошибку, но файл успешно сохранится в MinIO, а запись появится в БД со статусом failed.
 
 ## 📂 Структура проекта
 ```text
