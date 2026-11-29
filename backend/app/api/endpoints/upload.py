@@ -8,6 +8,9 @@ from app.api.deps import get_current_user
 from app.services.s3_service import upload_file_to_s3, generate_presigned_url
 from app.services.tm_service import send_interview_to_talentmind
 from app.schemas.auth import Token
+from typing import List
+from sqlalchemy import desc
+from app.schemas.auth import InterviewResponse
 
 router = APIRouter()
 
@@ -74,3 +77,17 @@ async def upload_recording(
         "status": new_interview.status,
         "media_url": media_url
     }
+
+@router.get("/interviews", response_model=List[InterviewResponse])
+async def get_interviews(
+    current_user: Recruiter = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    # Получаем все интервью текущего рекрутера, сортируем по дате (новые сверху)
+    result = await db.execute(
+        select(Interview)
+        .where(Interview.recruiter_id == current_user.id)
+        .order_by(desc(Interview.created_at))
+    )
+    interviews = result.scalars().all()
+    return interviews

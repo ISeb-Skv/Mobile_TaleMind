@@ -13,6 +13,7 @@ import androidx.navigation.compose.rememberNavController
 import com.talentmind.mobile.data.local.TokenManager
 import com.talentmind.mobile.presentation.screens.home.HomeScreen
 import com.talentmind.mobile.presentation.screens.login.LoginScreen
+import com.talentmind.mobile.presentation.screens.upload.UploadScreen
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -55,13 +56,20 @@ fun AppNavigation(startDestination: String) {
         composable("home") {
             HomeScreen(
                 onLogout = {
-                    navController.navigate("login") {
-                        popUpTo("home") { inclusive = true }
-                    }
+                    navController.navigate("login") { popUpTo("home") { inclusive = true } }
                 },
                 onAddRecordClick = {
-                    // TODO: Переход на экран выбора записи
-                    println("Нажата кнопка добавления записи")
+                    navController.navigate("upload") // Переход на экран загрузки
+                }
+            )
+        }
+        composable("upload") {
+            UploadScreen(
+                onUploadSuccess = {
+                    // После успешной загрузки возвращаемся на главный экран
+                    navController.navigate("home") {
+                        popUpTo("home") { inclusive = true }
+                    }
                 }
             )
         }

@@ -1,4 +1,6 @@
 from pydantic import BaseModel, EmailStr
+from datetime import datetime
+from typing import Optional
 
 class UserCreate(BaseModel):
     email: EmailStr
@@ -13,3 +15,13 @@ class UserResponse(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str
+
+class InterviewResponse(BaseModel):
+    id: str
+    candidate_id: str
+    status: str
+    created_at: datetime
+    error_message: Optional[str] = None
+
+    class Config:
+        from_attributes = True

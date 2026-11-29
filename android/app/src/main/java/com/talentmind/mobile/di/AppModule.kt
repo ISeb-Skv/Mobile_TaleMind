@@ -1,11 +1,15 @@
 package com.talentmind.mobile.di
 
+import android.content.Context
 import com.talentmind.mobile.data.local.TokenManager
 import com.talentmind.mobile.data.remote.ApiService
 import com.talentmind.mobile.data.repository.AuthRepository
+import com.talentmind.mobile.data.repository.UploadRepository
+import com.talentmind.mobile.util.AuthInterceptor
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -22,11 +26,12 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient {
+    fun provideOkHttpClient(authInterceptor: AuthInterceptor): OkHttpClient {
         val logging = HttpLoggingInterceptor()
         logging.setLevel(HttpLoggingInterceptor.Level.BODY)
         return OkHttpClient.Builder()
             .addInterceptor(logging)
+            .addInterceptor(authInterceptor) // <-- Добавили наш перехватчик токена
             .build()
     }
 
@@ -45,5 +50,11 @@ object AppModule {
     @Singleton
     fun provideAuthRepository(api: ApiService, tokenManager: TokenManager): AuthRepository {
         return AuthRepository(api, tokenManager)
+    }
+
+    @Provides
+    @Singleton
+    fun provideUploadRepository(api: ApiService, @ApplicationContext context: Context): UploadRepository {
+        return UploadRepository(api, context)
     }
 }
