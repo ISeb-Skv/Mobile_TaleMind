@@ -2,6 +2,7 @@ package com.talentmind.mobile.data.worker
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
@@ -17,7 +18,8 @@ class UploadWorker @AssistedInject constructor(
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {
-        // Получаем данные, которые передали при запуске задачи
+        Log.d("UploadWorker", "🚀 Воркер запущен!")
+
         val candidateId = inputData.getString("candidateId") ?: return Result.failure()
         val vacancyId = inputData.getString("vacancyId") ?: return Result.failure()
         val consent = inputData.getBoolean("consent", false)
@@ -27,14 +29,17 @@ class UploadWorker @AssistedInject constructor(
         return try {
             val result = repository.uploadRecording(candidateId, vacancyId, consent, fileUri)
             if (result.isSuccess) {
+                Log.d("UploadWorker", "✅ Успешно загружено!")
                 Result.success()
             } else {
-                // Если сервер вернул 502 или 401, повторять смысла нет (это ошибка логики/ключа)
-                // Но если это сетевая ошибка, WorkManager повторит попытку
-                Result.retry()
+                Log.e("UploadWorker", "❌ Ошибка (502/401), повторять нет смысла: ${result.exceptionOrNull()?.message}")
+                // Если сервер вернул 502 (ошибка API TalentMind) - ставим failure, чтобы не спамить запросами
+                Result.failure()
             }
         } catch (e: Exception) {
-            Result.retry() // Повторяем при любой сетевой ошибке
+            Log.e("UploadWorker", "❌ Критическая ошибка (сеть): ${e.message}", e)
+            // Если это реальная сетевая ошибка (пропал интернет) - WorkManager сам сделает retry
+            Result.retry()
         }
     }
 }

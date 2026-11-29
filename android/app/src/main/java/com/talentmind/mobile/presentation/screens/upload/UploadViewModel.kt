@@ -20,8 +20,8 @@ data class UploadUiState(
     val isSuccess: Boolean = false
 )
 
-@HiltViewModel
-class UploadViewModel @Inject constructor(
+@HiltViewModel // <-- Обязательно должно быть
+class UploadViewModel @Inject constructor( // <-- И это тоже
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -38,7 +38,6 @@ class UploadViewModel @Inject constructor(
             return
         }
 
-        // Упаковываем данные для воркера
         val data = Data.Builder()
             .putString("candidateId", candidateId)
             .putString("vacancyId", vacancyId)
@@ -46,21 +45,17 @@ class UploadViewModel @Inject constructor(
             .putString("fileUri", uri.toString())
             .build()
 
-        // Ограничение: выполнять только при наличии интернета
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()
 
-        // Создаем задачу
         val uploadRequest = OneTimeWorkRequestBuilder<UploadWorker>()
             .setInputData(data)
             .setConstraints(constraints)
             .build()
 
-        // Ставим в очередь
         WorkManager.getInstance(context).enqueue(uploadRequest)
 
-        // Сразу говорим UI, что всё окей (задача ушла в фон)
         _uiState.value = UploadUiState(isSuccess = true)
     }
 }
